@@ -1,8 +1,9 @@
-__pycache__/
 *.py[cod]
-.cache_*.pkl
+.DS_Store
+.cache/
 .cache_*.npy
+.cache_*.pkl
 .ipynb_checkpoints/
 .venv/
+__pycache__/
 venv/
-.DS_Store
