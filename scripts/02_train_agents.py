@@ -8,6 +8,8 @@ Each returns the checkpoint with the best return on a fixed 192-scenario
 validation set, disjoint from the training stream and the test set.
 Runtime: ~10 min on 2 CPU cores.
 """
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 import pickle
 from _common import pe, st, CACHE, W_CONSTRAINED
 

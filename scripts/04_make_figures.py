@@ -4,6 +4,8 @@ Styling is inlined here so the script runs anywhere; the figures in the paper
 were produced with the same geometry and colours.
 Runtime: ~10 s.
 """
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 import pickle
 import numpy as np, pandas as pd
 import matplotlib

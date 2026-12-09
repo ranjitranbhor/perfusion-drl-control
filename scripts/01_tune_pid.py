@@ -4,6 +4,8 @@ Both are scored on the same objective the DRL agent maximises, on a 96-scenario
 tuning set disjoint from the 1000-scenario test set. Writes pid_gains.json.
 Runtime: ~4 min on 2 CPU cores.
 """
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 import itertools, json, time
 import pandas as pd
 from _common import pe, ag, st, TABLES, TUNE_SEED, TUNE_NOISE

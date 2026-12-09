@@ -4,6 +4,8 @@
 CQA-surrogate sensitivity analysis run with the already-trained policies.
 Runtime: ~1 min on 2 CPU cores.
 """
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 import pickle
 import numpy as np, pandas as pd
 from _common import (pe, st, TABLES, CACHE, build_controllers, eval_paired,
