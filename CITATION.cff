@@ -1,18 +1,20 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "Fouling-aware deep reinforcement learning control of a simulated CHO perfusion plant"
+title: "What a learned controller actually buys in continuous perfusion mAb manufacture"
 authors:
   - family-names: Ranbhor
     given-names: Ranjit
     orcid: "https://orcid.org/0000-0000-0000-0000"
-version: "1.0.0"
+version: "2.0.0"
 license: MIT
 repository-code: "https://github.com/ranjitranbhor/perfusion-drl-control"
 abstract: >-
   Vectorised ODE simulator of a continuous CHO perfusion plant with an explicit
-  cell-retention-device fouling state, a thirteen-condition fault library, and a
-  NumPy PPO controller benchmarked against a tuned PID cascade over 1000 paired
-  fault scenarios.
+  cell-retention-device fouling state and a thirteen-condition fault library.
+  PPO agents are benchmarked against a tuned PID cascade and against model
+  predictive control with a fouling-state observer over 1000 paired fault
+  scenarios. A matched memoryless ablation shows that a 36 h observation window
+  accounts for 90 per cent of the learned controller's deviation-rate advantage.
 keywords:
   - perfusion
   - CHO

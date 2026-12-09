@@ -6,9 +6,10 @@ K_WIN = 6
 
 
 # ----------------------------------------------------------------- rollouts
-def rollout_pid(ctrl, params, days=40.0, seed=0, K=K_WIN):
+def rollout_pid(ctrl, params, days=40.0, seed=0, K=K_WIN, reward_w=None):
     N = len(params['mu_max'])
-    env = pe.PerfusionPlant(N, params, run_days=days, seed=seed, obs_window=K)
+    env = pe.PerfusionPlant(N, params, run_days=days, seed=seed, obs_window=K,
+                            reward_w=reward_w)
     obs = env.reset(); ctrl.reset(N); R = np.zeros(N)
     for _ in range(env.n_ctrl):
         obs, r, done, info = env.step(ctrl.act(obs))
