@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Fouling-aware deep reinforcement learning control of a simulated CHO perfusion plant"
+authors:
+  - family-names: Ranbhor
+    given-names: Ranjit
+    orcid: "https://orcid.org/0000-0000-0000-0000"
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/ranjitranbhor/perfusion-drl-control"
+abstract: >-
+  Vectorised ODE simulator of a continuous CHO perfusion plant with an explicit
+  cell-retention-device fouling state, a thirteen-condition fault library, and a
+  NumPy PPO controller benchmarked against a tuned PID cascade over 1000 paired
+  fault scenarios.
+keywords:
+  - perfusion
+  - CHO
+  - monoclonal antibody
+  - reinforcement learning
+  - process control
+  - membrane fouling
