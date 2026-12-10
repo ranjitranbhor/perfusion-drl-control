@@ -1,119 +1,143 @@
-# What a learned controller actually buys in continuous perfusion mAb manufacture
+# PerfusionGym
 
-A fully computational study. A vectorised ODE simulator of a continuous CHO
-perfusion plant, carrying an **explicit cell-retention-device fouling state**, is
-used to benchmark four controller families over 1000 paired fault scenarios:
-a tuned PID cascade, PID with a transmembrane-pressure fouling rule, model
-predictive control with and without an observer for the latent fouling state,
-and PPO agents with and without a 36 h observation window.
+A reinforcement-learning benchmark for continuous monoclonal antibody perfusion
+under membrane fouling — with tuned classical baselines, an objective-matched
+evaluation protocol, and reference results.
 
-The design lets the latent state be withheld, estimated, or inferred:
+Reinforcement-learning controllers for continuous mAb manufacture are each
+developed against a bespoke plant, so published results cannot be compared.
+PerfusionGym is a common plant: a continuous CHO perfusion process whose
+cell-retention device carries its own fouling state, which **no controller can
+measure**. Inferring it is the point.
 
-| Controller | Access to the unmeasured cake resistance |
-|---|---|
-| PID | none |
-| PID+ | a late, indirect symptom (transmembrane pressure) |
-| MPC + observer | an explicit estimate (Pearson r = 0.97 against truth) |
-| DRL-c | must infer it from a 36 h measurement window |
-| DRL-mc | same policy class, one measurement frame only |
+## Install
 
-## Headline results
-
-Over 1000 held-out 40-day fault scenarios, paired on plant parameters and
-measurement-noise seeds, **with every controller tuned or trained on the same
-constrained objective**:
-
-| | PID | MPC + obs | DRL-mc | DRL-c |
-|---|---|---|---|---|
-| Productivity (g/L/day) | 1.410 | 1.200 | 1.528 | **1.522** |
-| Galactosylation in spec | 0.745 | 0.746 | 0.840 | **0.928** |
-| HMW in spec | 0.838 | 0.888 | 0.777 | **0.855** |
-| Deviation rate | 0.421 | 0.412 | 0.407 | **0.279** |
-| Right-first-time | 0.211 | 0.089 | 0.443 | **0.482** |
-| Filter life (days) | 37.06 | 36.66 | 37.57 | 37.45 |
-
-1. **DRL-c dominates PID.** Better on productivity (+0.112, CI 0.095–0.129),
-   galactosylation (+0.184), HMW (+0.017), deviation rate (−0.142) and
-   right-first-time (0.211 → 0.482) simultaneously. No yield-for-quality
-   trade-off.
-2. **The advantage is the observation window, not the policy class.** The
-   memoryless agent shows *no significant* deviation-rate improvement over PID
-   (−0.014, CI −0.037 to 0.010, p = 0.56). The 36 h window accounts for **90 %**
-   of the full agent's deviation-rate advantage.
-3. **An accurate observer does not rescue MPC.** The observer tracks the latent
-   cake resistance at r = 0.97, yet MPC using it is worse than the same MPC run
-   blind on right-first-time (−0.157) and productivity (−0.235 g/L/day). A
-   four-day optimisation horizon cannot act on a twenty-day phenomenon, and
-   longer horizons tuned worse because of compounding model error.
-4. **Negative result: filter life is not improved.** Over 90-day runs DRL-c
-   reaches end-of-life *more* often than PID (0.68 vs 0.51 of runs).
-
-## A methodological warning
-
-An earlier version of this study tuned PID on a *yield-weighted* objective while
-training the agent on the *constrained* one. That mismatch produced an apparent
-+10.3-day filter-life advantage and an apparent 12 % productivity cost. **Both
-were artefacts.** The yield-tuned PID ran at higher cell density and fouled
-faster. Re-tuning PID on the constrained objective removed the filter-life gap
-entirely and reversed the sign of the productivity difference.
-
-The numbers in that draft were all verified against the computation and all
-passed. Verification confirms that reported numbers match the code; it does not
-confirm that a comparison is fair. `scripts/01_tune_pid.py` now tunes every
-classical baseline on the same objective the agents are trained against.
-
-## What is physics and what is assumption
-
-See [`docs/MODEL_NOTES.md`](docs/MODEL_NOTES.md).
-
-- **Mass-balance quantities** — cell density, nutrients, metabolites, titre,
-  productivity, flux, transmembrane pressure, sieving, filter life. These follow
-  from conservation of mass and carry the comparative results.
-- **CQA surrogates** — galactosylation and HMW are literature-informed
-  correlations, not mechanistic models. The agent's reward contains them, so
-  quality claims are **model-conditional**. No glycan, SEC or any other
-  analytical data were generated or used.
-
-## Repository layout
-
+```bash
+pip install -e .            # simulator, NumPy only
+pip install -e '.[gym]'     # + registered Gymnasium environment ids
+pip install -e '.[all]'     # + the study pipeline (scipy, pandas, matplotlib)
 ```
-src/        perfusion_env.py   plant, fault library, reward
-            agents.py          PID cascade, MPC + fouling observer, NumPy PPO
-            study.py           training, paired evaluation, checkpoint selection
-scripts/    01_tune_pid.py     tune PID, PID+, MPC, MPC-blind   (~8 min)
-            02_train_agents.py train four PPO policies          (~12 min)
-            03_evaluate.py     1000 scenarios, 90 d, sensitivity (~5 min)
-            04_make_figures.py regenerate figures 1-4            (~15 s)
-            05_build_si.py     build SI tables from the CSVs     (~1 s)
-results/    tables/*.csv, figures/*.png
-docs/       MANUSCRIPT.md/.docx, SUPPORTING_INFORMATION.md/.docx, MODEL_NOTES.md
+
+## Use
+
+```python
+import gymnasium as gym
+import perfusiongym                       # registers the ids
+from perfusiongym.baselines import make_baseline
+
+env  = gym.make("PerfusionGym-v0")        # 40 d, 36 h window, constrained reward
+ctrl = make_baseline("pid")               # the paper's tuned PID cascade
+
+obs, info = env.reset(seed=2000)          # info["fault"] names the sampled fault
+ctrl.reset(1)
+done = False
+while not done:
+    obs, reward, terminated, done, info = env.step(
+        ctrl.act_single(obs, dtype=env.action_space.dtype))
+
+print(info["episode_metrics"])            # productivity, compliance, deviation
+print(info["reached_eol"])                # did the membrane reach end of life
 ```
+
+For training, use the vectorised path — the plant advances N reactors in
+lockstep, which is why the reference agents trained in minutes on two CPU cores
+with no GPU:
+
+```python
+from perfusiongym import PerfusionVectorEnv
+venv = PerfusionVectorEnv(num_envs=96)
+```
+
+### Environment ids
+
+| id | Horizon | Observation | Reward preset |
+|---|---|---|---|
+| `PerfusionGym-v0` | 40 d | 36 h window (6 frames) | constrained |
+| `PerfusionGym-Memoryless-v0` | 40 d | 1 frame | constrained |
+| `PerfusionGym-Long-v0` | 90 d | 36 h window | constrained |
+| `PerfusionGym-Yield-v0` | 40 d | 36 h window | yield-weighted |
+| `PerfusionGym-Float64-v0` | 40 d | 36 h window | constrained, float64 spaces |
+
+`-Float64-v0` reproduces the published per-scenario numbers to within 1e-9;
+float32 observations and actions perturb summary metrics by about 3e-9.
+
+## Two rules for using this benchmark
+
+**1. Tune your baseline on whatever objective you score it on.** This is not
+boilerplate. An earlier version of our own study tuned PID on the yield-weighted
+objective while training the agent on the constrained one. It produced a
+10-day filter-life advantage that does not exist and a 12 % productivity cost
+whose sign reversed on correction. Every number in that draft reproduced exactly
+from its own code and passed a numerical verification pass. Verification
+confirms that reported numbers match the code — not that the comparison they
+describe is fair.
+
+**2. Membrane life is right-censored; use censored statistics.** Runs that never
+reach end of life are recorded at the horizon. At 40 days 79.7 % of scenario
+pairs carry no information, so a mean difference understates the effect and a
+Wilcoxon test over non-tied pairs overstates its precision. Compare the
+*fraction of runs reaching end of life* with an exact McNemar test. Reported as
+a mean, our membrane-life result looked null; reported properly, it is a
+decisive adverse finding.
+
+## Reference results
+
+1000 held-out 40-day fault scenarios, every controller tuned or trained on the
+constrained preset and scored on it.
+
+| Controller | Prod. (g/L/d) | Galact. in spec | HMW in spec | VCD band | Deviation rate | Right-first-time |
+|---|---|---|---|---|---|---|
+| PID cascade | 1.410 | 0.745 | 0.838 | 0.908 | 0.421 | 0.211 |
+| PID + fouling rule | 1.405 | 0.741 | 0.847 | 0.909 | 0.413 | 0.210 |
+| MPC + observer | 1.200 | 0.746 | 0.888 | 0.878 | 0.412 | 0.089 |
+| MPC blind | 1.435 | 0.752 | 0.857 | 0.887 | 0.430 | 0.246 |
+| DRL-y (yield-weighted) | 1.773 | 0.923 | 0.855 | 0.495 | 0.620 | 0.441 |
+| **DRL-c (constrained)** | **1.522** | **0.928** | **0.854** | **0.898** | **0.279** | **0.482** |
+| DRL-mc (constrained, memoryless) | 1.528 | 0.840 | 0.777 | 0.867 | 0.407 | 0.443 |
+
+Three findings worth knowing before you use the benchmark:
+
+- **The observation window, not the policy class, carries the advantage.** A
+  memoryless agent on the same objective shows *no* significant deviation-rate
+  improvement over PID (p = 0.68); 36 h of history accounts for 90 % of the
+  gain. No new sensors, no new actuators.
+- **An accurate observer does not rescue MPC.** The fouling observer tracks the
+  latent state at Pearson r = 0.97, and MPC using it is worse than the same MPC
+  run blind — a four-day trustworthy horizon cannot act on a twenty-day
+  phenomenon.
+- **Membrane life is a negative result.** Over 90 days the constrained agent
+  reaches end of life in 68 % of runs against PID's 51 % (McNemar p = 1e-7).
+  Neither reward preset prices membrane life. That is the clearest open target.
 
 ## Reproducing
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cd scripts && python 01_tune_pid.py && python 02_train_agents.py \
-  && python 03_evaluate.py && python 04_make_figures.py
+python scripts/01_tune_pid.py      # grid-tune PID, PID+, MPC, MPC-blind
+python scripts/02_train_agents.py  # train DRL, DRL-c, DRL-m, DRL-mc
+python scripts/03_evaluate.py      # paired evaluation, tables 1-5
+python scripts/04_make_figures.py  # figures 1-4
+python scripts/05_build_si.py      # fill the SI tables
 ```
 
-CPU only; no GPU and no deep-learning framework. PPO is implemented directly in
-NumPy with hand-written forward and backward passes, which is why
-`requirements.txt` has four entries. About 30 minutes on two cores.
+Intermediate results are cached under `.cache/` (gitignored). Two CPU cores are
+enough; no GPU and no deep-learning framework are used anywhere.
 
-Scenario sets are disjoint by construction: tuning seed 1000, validation seed
-777000, training stream seeds 10000+, 40-day test seed 2000, 90-day test seed
-6000.
+## Tests
 
-## Limitations
+```bash
+pip install pytest && python -m pytest tests/ -q
+```
 
-Sim-to-sim; no transfer to a physical bioreactor is established. The MPC result
-is a statement about one competent implementation, not about MPC as a method.
-pH, dissolved oxygen and osmolality are not modelled. Aggregation is first-order
-in reactor product concentration. The objective does not price membrane life,
-which is why filter life comes out as it does. See the manuscript's Limitations.
+The suite checks Gymnasium API conformance (including `check_env`), determinism,
+reward-preset behaviour, the vectorised path, and that a baseline driven through
+`gym.make` reproduces the paper's own evaluation harness on every reported
+metric.
+
+## Manuscript
+
+`docs/MANUSCRIPT.md` and `docs/SUPPORTING_INFORMATION.md`, with Word versions
+generated from them by pandoc so text and numbers cannot drift apart.
 
 ## Licence
 
-MIT. See [`LICENSE`](LICENSE) and [`CITATION.cff`](CITATION.cff).
+MIT.

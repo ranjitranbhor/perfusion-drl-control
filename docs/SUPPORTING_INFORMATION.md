@@ -1,4 +1,12 @@
-# Supporting Information
+# Online Resource 1
+
+**Electronic Supplementary Material for:**
+
+PerfusionGym: a reinforcement-learning benchmark for continuous monoclonal antibody perfusion
+
+Ranjit Ranbhor
+
+Odin Pharmaceuticals LLC, Somerset, NJ, USA — rranbor@odinpharm.com — ORCID 0000-0001-5445-4073
 
 *What a learned controller actually buys in continuous perfusion mAb manufacture: the observation window, not the algorithm*
 
@@ -236,6 +244,57 @@ Longer MPC horizons were tried and tuned worse, not better: at horizon 14 × 0.5
 
 ## S10. Full paired contrasts against tuned PID
 
+Every controller against the tuned PID cascade on the 1000-scenario 40-day test
+set, with exact Wilcoxon signed-rank p-values. All controllers were tuned or
+trained on the constrained preset and are scored on it.
+
+| Controller | Metric | Mean diff. | 95 % bootstrap CI | Wilcoxon p |
+|---|---|---|---|---|
+| PID+ | Productivity (g/L/d) | -0.0046 | [-0.0055, -0.0037] | 7x10^-124 |
+| PID+ | Galactosylation in spec | -0.0033 | [-0.0095, +0.0026] | 0.05264 |
+| PID+ | HMW in spec | +0.0095 | [+0.0075, +0.0117] | 2x10^-26 |
+| PID+ | VCD band in spec | +0.0002 | [+0.0001, +0.0004] | 0.006726 |
+| PID+ | Deviation rate | -0.0078 | [-0.0119, -0.0036] | 9x10^-12 |
+| PID+ | Right-first-time | -0.0010 | [-0.0070, +0.0050] | 0.7389 |
+| PID+ | Filter life (d) | -0.1075 | [-0.1305, -0.0855] | 5x10^-20 |
+| MPC + observer | Productivity (g/L/d) | -0.2101 | [-0.2316, -0.1875] | 2x10^-81 |
+| MPC + observer | Galactosylation in spec | +0.0016 | [-0.0248, +0.0275] | 0.0556 |
+| MPC + observer | HMW in spec | +0.0504 | [+0.0415, +0.0596] | 4x10^-44 |
+| MPC + observer | VCD band in spec | -0.0298 | [-0.0501, -0.0097] | 8x10^-9 |
+| MPC + observer | Deviation rate | -0.0085 | [-0.0350, +0.0182] | 0.9607 |
+| MPC + observer | Right-first-time | -0.1220 | [-0.1500, -0.0940] | 1x10^-16 |
+| MPC + observer | Filter life (d) | -0.3985 | [-0.5470, -0.2645] | 4x10^-5 |
+| MPC blind | Productivity (g/L/d) | +0.0251 | [+0.0132, +0.0374] | 0.1276 |
+| MPC blind | Galactosylation in spec | +0.0071 | [-0.0158, +0.0292] | 0.9841 |
+| MPC blind | HMW in spec | +0.0191 | [+0.0126, +0.0255] | 8x10^-28 |
+| MPC blind | VCD band in spec | -0.0216 | [-0.0281, -0.0157] | 1x10^-14 |
+| MPC blind | Deviation rate | +0.0093 | [-0.0116, +0.0305] | 0.4206 |
+| MPC blind | Right-first-time | +0.0350 | [-0.0020, +0.0720] | 0.06397 |
+| MPC blind | Filter life (d) | -0.1993 | [-0.3073, -0.0940] | 0.0003989 |
+| DRL-y | Productivity (g/L/d) | +0.3633 | [+0.3464, +0.3793] | 9x10^-140 |
+| DRL-y | Galactosylation in spec | +0.1784 | [+0.1559, +0.2005] | 2x10^-54 |
+| DRL-y | HMW in spec | +0.0177 | [+0.0056, +0.0299] | 1x10^-6 |
+| DRL-y | VCD band in spec | -0.4132 | [-0.4318, -0.3942] | 2x10^-147 |
+| DRL-y | Deviation rate | +0.1993 | [+0.1701, +0.2280] | 7x10^-34 |
+| DRL-y | Right-first-time | +0.2300 | [+0.1960, +0.2650] | 3x10^-33 |
+| DRL-y | Filter life (d) | -0.8712 | [-1.1193, -0.6187] | 2x10^-19 |
+| DRL-c | Productivity (g/L/d) | +0.1124 | [+0.0945, +0.1286] | 5x10^-95 |
+| DRL-c | Galactosylation in spec | +0.1837 | [+0.1606, +0.2060] | 7x10^-56 |
+| DRL-c | HMW in spec | +0.0167 | [+0.0051, +0.0284] | 8x10^-14 |
+| DRL-c | VCD band in spec | -0.0100 | [-0.0164, -0.0036] | 3x10^-16 |
+| DRL-c | Deviation rate | -0.1418 | [-0.1650, -0.1189] | 3x10^-31 |
+| DRL-c | Right-first-time | +0.2710 | [+0.2370, +0.3050] | 3x10^-45 |
+| DRL-c | Filter life (d) | +0.3930 | [+0.2055, +0.5920] | 0.001061 |
+| DRL-mc | Productivity (g/L/d) | +0.1186 | [+0.1039, +0.1328] | 6x10^-64 |
+| DRL-mc | Galactosylation in spec | +0.0954 | [+0.0741, +0.1166] | 4x10^-24 |
+| DRL-mc | HMW in spec | -0.0607 | [-0.0739, -0.0479] | 1x10^-9 |
+| DRL-mc | VCD band in spec | -0.0412 | [-0.0576, -0.0255] | 5x10^-23 |
+| DRL-mc | Deviation rate | -0.0137 | [-0.0373, +0.0103] | 0.6788 |
+| DRL-mc | Right-first-time | +0.2320 | [+0.2000, +0.2650] | 3x10^-38 |
+| DRL-mc | Filter life (d) | +0.5082 | [+0.3620, +0.6663] | 6x10^-13 |
+
+Table generated from the evaluation caches by `scripts/05_build_si.py`.
+
 | Metric | Controller | Δ vs PID | CI | Wilcoxon p |
 |---|---|---|---|---|
 | productivity (g/L/d) | PID+ | -0.0046 | [-0.0055, -0.0037] | 8.4e-131 |
@@ -317,7 +376,39 @@ Longer MPC horizons were tried and tuned worse, not better: at horizon 14 × 0.5
 
 *Table S3. Deviation rate, right-first-time (RFT) and filter life by fault condition. Filter life is censored at 40 days.*
 
-## S12. Extended 90-day runs
+## S12. Extended 90-day runs, and the censoring of membrane life
+
+Filter life is right-censored at the run horizon: a run in which the sieving
+coefficient never falls below the end-of-life threshold is recorded at the
+horizon, not at a failure time. A large share of scenario pairs therefore
+carries no information about the difference between two controllers, and a
+whole-sample mean difference understates the effect while a Wilcoxon test over
+non-tied pairs overstates its precision. Both are reported below, together with
+the quantity that is not censored: the *fraction of runs that reach end of
+life*, compared by an exact McNemar test on discordant pairs.
+
+| Horizon | Controller | Runs reaching EOL | Pairs uninformative (neither) | Discordant (this / PID) | Exact McNemar p | Whole-sample mean diff. (d) | 95 % CI |
+|---|---|---|---|---|---|---|---|
+| 40 d (n=1000) | PID (reference) | 0.153 | — | — | — | — | — |
+| 40 d (n=1000) | DRL-c | 0.167 | 0.797 | 50 / 36 | 0.1606 | +0.393 | [+0.205, +0.592] |
+| 40 d (n=1000) | DRL-mc | 0.131 | 0.839 | 8 / 30 | 0.000472 | +0.508 | [+0.362, +0.666] |
+| 40 d (n=1000) | MPC + observer | 0.196 | 0.797 | 50 / 7 | 4x10^-9 | -0.399 | [-0.547, -0.265] |
+| 90 d (n=300) | PID (reference) | 0.510 | — | — | — | — | — |
+| 90 d (n=300) | DRL-c | 0.680 | 0.250 | 72 / 21 | 1x10^-7 | -1.520 | [-3.308, +0.357] |
+| 90 d (n=300) | DRL-mc | 0.507 | 0.410 | 24 / 25 | 1 | +2.019 | [+0.914, +3.087] |
+| 90 d (n=300) | MPC + observer | 0.477 | 0.427 | 19 / 29 | 0.1934 | -0.136 | [-1.776, +1.392] |
+
+Reading the table. At 40 days almost four-fifths of pairs are uninformative and
+the fraction of runs reaching end of life does not differ between PID and DRL-c
+(p = 0.16); the agent changes when a membrane fails, not whether it fails. At 90
+days a quarter of pairs are uninformative and the comparison is decisive in the
+adverse direction: DRL-c reaches end of life in 68.0 % of runs against PID's
+51.0 % (72 discordant pairs against 21, p = 1x10^-7). The mean difference of
+-1.52 days, whose bootstrap interval spans zero, should not be read as an
+absence of effect. MPC with the observer is also significantly worse than PID on
+end-of-life incidence at 40 days (0.196 against 0.153, p = 4x10^-9), while the
+memoryless agent, which runs at a markedly lower flux, is significantly better
+(0.131, p = 0.0005).
 
 | Controller | Prod. | Galact. | HMW | VCD | Dev. rate | RFT | Filter life (d) | Reached EOL | Harvest (g/L) |
 |---|---|---|---|---|---|---|---|---|---|

@@ -1,24 +1,31 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "What a learned controller actually buys in continuous perfusion mAb manufacture"
+title: "PerfusionGym: a reinforcement-learning benchmark for continuous monoclonal antibody perfusion"
 authors:
   - family-names: Ranbhor
     given-names: Ranjit
-    orcid: "https://orcid.org/0000-0000-0000-0000"
-version: "2.0.0"
+    orcid: "https://orcid.org/0000-0001-5445-4073"
+version: "2.1.0"
 license: MIT
 repository-code: "https://github.com/ranjitranbhor/perfusion-drl-control"
-abstract: >-
-  Vectorised ODE simulator of a continuous CHO perfusion plant with an explicit
-  cell-retention-device fouling state and a thirteen-condition fault library.
-  PPO agents are benchmarked against a tuned PID cascade and against model
-  predictive control with a fouling-state observer over 1000 paired fault
-  scenarios. A matched memoryless ablation shows that a 36 h observation window
-  accounts for 90 per cent of the learned controller's deviation-rate advantage.
 keywords:
-  - perfusion
-  - CHO
-  - monoclonal antibody
   - reinforcement learning
-  - process control
+  - benchmark
+  - bioprocess control
+  - perfusion
+  - monoclonal antibody
   - membrane fouling
+  - gymnasium
+abstract: >-
+  An open Gymnasium-compatible benchmark for continuous CHO perfusion mAb
+  manufacture. The plant carries ten states including an explicit
+  cell-retention-device cake-resistance state that no controller can measure, a
+  thirteen-condition fault library, sensor noise, feed fluctuation and domain
+  randomisation over fourteen parameters, calibrated to published ranges for
+  viable cell density, volumetric productivity, cell-specific perfusion rate and
+  sieving decay. It ships grid-tuned PID, fouling-rule PID and model-predictive
+  baselines, two reward presets, and a paired evaluation protocol in which every
+  controller sees identical plant parameters and identical measurement-noise
+  seeds. Reference results decompose a PPO agent's advantage over tuned PID and
+  show that a 36 h observation window, rather than the policy class, carries
+  90 per cent of the reduction in out-of-specification time.
