@@ -114,9 +114,7 @@ Three findings worth knowing before you use the benchmark:
 ```bash
 python scripts/01_tune_pid.py      # grid-tune PID, PID+, MPC, MPC-blind
 python scripts/02_train_agents.py  # train DRL, DRL-c, DRL-m, DRL-mc
-python scripts/03_evaluate.py      # paired evaluation, tables 1-5
-python scripts/04_make_figures.py  # figures 1-4
-python scripts/05_build_si.py      # fill the SI tables
+python scripts/03_evaluate.py      # paired evaluation
 ```
 
 Intermediate results are cached under `.cache/` (gitignored). Two CPU cores are
@@ -133,10 +131,6 @@ reward-preset behaviour, the vectorised path, and that a baseline driven through
 `gym.make` reproduces the paper's own evaluation harness on every reported
 metric.
 
-## Manuscript
-
-`docs/MANUSCRIPT.md` and `docs/SUPPORTING_INFORMATION.md`, with Word versions
-generated from them by pandoc so text and numbers cannot drift apart.
 
 ## Licence
 
