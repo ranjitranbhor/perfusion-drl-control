@@ -3,9 +3,8 @@ import sys, os, json, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 TABLES = ROOT / "results" / "tables"
-FIGS = ROOT / "results" / "figures"
 CACHE = ROOT / ".cache"
-for d in (TABLES, FIGS, CACHE):
+for d in (TABLES, CACHE):
     d.mkdir(parents=True, exist_ok=True)
 
 import numpy as np                      # noqa: E402

@@ -23,8 +23,8 @@ dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
 gym   = ["gymnasium>=0.29"]
-study = ["scipy>=1.11", "pandas>=2.0", "matplotlib>=3.8"]
-all   = ["gymnasium>=0.29", "scipy>=1.11", "pandas>=2.0", "matplotlib>=3.8"]
+study = ["scipy>=1.11", "pandas>=2.0"]
+all   = ["gymnasium>=0.29", "scipy>=1.11", "pandas>=2.0"]
 
 [project.urls]
 Homepage = "https://github.com/ranjitranbhor/perfusion-drl-control"

@@ -15,7 +15,7 @@ measure**. Inferring it is the point.
 ```bash
 pip install -e .            # simulator, NumPy only
 pip install -e '.[gym]'     # + registered Gymnasium environment ids
-pip install -e '.[all]'     # + the study pipeline (scipy, pandas, matplotlib)
+pip install -e '.[all]'     # + the study pipeline (scipy, pandas)
 ```
 
 ## Use
@@ -114,7 +114,7 @@ Three findings worth knowing before you use the benchmark:
 ```bash
 python scripts/01_tune_pid.py      # grid-tune PID, PID+, MPC, MPC-blind
 python scripts/02_train_agents.py  # train DRL, DRL-c, DRL-m, DRL-mc
-python scripts/03_evaluate.py      # paired evaluation
+python scripts/03_evaluate.py      # paired evaluation, prints all results
 ```
 
 Intermediate results are cached under `.cache/` (gitignored). Two CPU cores are
